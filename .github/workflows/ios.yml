@@ -1,0 +1,22 @@
+name: iOS build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the iOS simulator
+        run: |
+          xcodebuild -version
+          xcodebuild build \
+            -project ios/Tintwork.xcodeproj \
+            -target Tintwork \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO
