@@ -12,6 +12,12 @@ python3 -m http.server 8000
 
 Browsers refuse to load ES modules from `file://`, so opening `index.html` directly does not work.
 
+## Installing as a web app
+
+When the site is served over HTTPS, browsers offer to install it: "Add to Home Screen" in Safari's share menu on iPad and iPhone, or the install button in Chrome and Edge. `sw.js` caches the game files on the first visit, so the game opens and plays offline after that.
+
+`sw.js` lists the files it downloads at install. Add new files to that list, including new pictures.
+
 ## iPad and iPhone app
 
 `ios/Tintwork.xcodeproj` wraps the same game in a Swift app. `GameWebView.swift` puts a `WKWebView` on screen and serves `index.html`, `css/` and `js/` from the app bundle on an `app://` scheme, so the app works offline and keeps progress between launches. When the page runs inside the app, it asks Swift for haptic taps and for the system share sheet when you save a finished picture.
@@ -53,6 +59,8 @@ Saved progress stores shape indices, so reordering the shapes of a published pic
 
 ```
 index.html            page shell
+sw.js                 service worker for offline play
+manifest.webmanifest  install metadata
 css/style.css         styles
 js/app.js             routing and gallery
 js/game.js            coloring screen: view, input, palette, replay, export
