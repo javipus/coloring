@@ -1,4 +1,5 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 html, body { height: 100%; margin: 0; }
 body {
   background: #faf6ef; color: #23222a;
@@ -78,3 +79,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .finished button { padding: 10px 18px; border-radius: 999px; background: #efe8dc; font-weight: 600; }
 .finished button:first-child { background: #23222a; color: #fff; }
 .confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.confirm { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(35, 34, 42, 0.35); }
+.confirm > div { background: #fff; border-radius: 20px; padding: 22px; margin: 20px; max-width: 320px; text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); }
+.confirm p { margin: 0 0 18px; font-weight: 600; font-size: 17px; }
+.confirm button { padding: 10px 18px; border-radius: 999px; background: #efe8dc; font-weight: 600; margin: 0 4px; }
+.confirm button[data-act="clear"] { background: #e5484d; color: #fff; }

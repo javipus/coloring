@@ -11,6 +11,15 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
+// Message handlers that the iOS app installs on its web view. In a browser
+// this is undefined and the game uses web APIs.
+const native = window.webkit?.messageHandlers;
+
+function buzz() {
+  if (native?.haptic) native.haptic.postMessage('light');
+  else navigator.vibrate?.(8);
+}
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 function textOn(hex) {
@@ -41,6 +50,13 @@ export function mountGame(root, pic, onExit) {
           <button data-act="back">Gallery</button>
         </div>
       </footer>
+      <div class="confirm" hidden>
+        <div role="alertdialog" aria-label="Start over">
+          <p>Clear this picture and start over?</p>
+          <button data-act="cancel">Cancel</button>
+          <button data-act="clear">Start over</button>
+        </div>
+      </div>
     </div>`;
   const el = root.firstElementChild;
   const stage = el.querySelector('.stage');
@@ -49,6 +65,7 @@ export function mountGame(root, pic, onExit) {
   const paletteEl = el.querySelector('.palette');
   const finishedEl = el.querySelector('.finished');
   const pctEl = el.querySelector('.pct');
+  const confirmEl = el.querySelector('.confirm');
   el.querySelector('.bar-title strong').textContent = pic.title;
 
   const n = pic.shapes.length;
@@ -211,7 +228,7 @@ export function mountGame(root, pic, onExit) {
     save.done = save.order.length >= cells;
     writeSave(pic.id, save);
     spread(i, x, y);
-    navigator.vibrate?.(8);
+    buzz();
     if (save.done) {
       sel = -1;
       setTimeout(() => { if (!dead) { glideTo(fitView()); confetti(el, pic.colors); } }, 350);
@@ -245,7 +262,7 @@ export function mountGame(root, pic, onExit) {
   function pick(px, py) {
     if (replay) return;
     const i = shapeAt((px - view.x) / view.s, (py - view.y) / view.s);
-    if (i >= 0 && !filled[i]) { navigator.vibrate?.(12); select(pic.shapes[i].c); }
+    if (i >= 0 && !filled[i]) { buzz(); select(pic.shapes[i].c); }
   }
 
   // Glides to the empty cell of the selected color that is closest to the
@@ -296,6 +313,7 @@ export function mountGame(root, pic, onExit) {
     const c = out.getContext('2d');
     c.scale(1.6, 1.6);
     drawPicture(c, pic, filled, { lw: 1.2 });
+    if (native?.share) return native.share.postMessage(out.toDataURL('image/png'));
     const blob = await new Promise((res) => out.toBlob(res, 'image/png'));
     const file = new File([blob], `${pic.id}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
@@ -310,7 +328,11 @@ export function mountGame(root, pic, onExit) {
 
   function restart() {
     if (replay || !save.order.length) return;
-    if (!confirm('Clear this picture and start over?')) return;
+    confirmEl.hidden = false;
+  }
+
+  function clearAll() {
+    confirmEl.hidden = true;
     save.order = [];
     save.done = false;
     writeSave(pic.id, save);
@@ -394,6 +416,8 @@ export function mountGame(root, pic, onExit) {
     else if (act === 'hint') hint();
     else if (act === 'fit') glideTo(fitView());
     else if (act === 'restart') restart();
+    else if (act === 'cancel') confirmEl.hidden = true;
+    else if (act === 'clear') clearAll();
     else if (act === 'replay') startReplay();
     else if (act === 'save') saveImage();
   });
