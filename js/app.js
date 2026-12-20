@@ -60,3 +60,9 @@ function showGallery() {
 
 addEventListener('hashchange', route);
 route();
+
+// Offline support for the web version. The iOS app serves its files from the
+// bundle on app://, where service workers are unavailable and unnecessary.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
