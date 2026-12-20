@@ -12,6 +12,18 @@ python3 -m http.server 8000
 
 Browsers refuse to load ES modules from `file://`, so opening `index.html` directly does not work.
 
+## iPad and iPhone app
+
+`ios/Tintwork.xcodeproj` wraps the same game in a Swift app. `GameWebView.swift` puts a `WKWebView` on screen and serves `index.html`, `css/` and `js/` from the app bundle on an `app://` scheme, so the app works offline and keeps progress between launches. When the page runs inside the app, it asks Swift for haptic taps and for the system share sheet when you save a finished picture.
+
+To run it:
+
+1. Open `ios/Tintwork.xcodeproj` in Xcode 15 or later.
+2. Select the Tintwork target, open Signing & Capabilities, and choose your team. Change the bundle identifier from `com.example.tintwork` to one of your own.
+3. Pick an iPad simulator or a connected iPad and press Run.
+
+The project file comes from `ios/generate_project.rb`. Run the script again after you add Swift files or new top-level web files.
+
 ## Playing
 
 The gallery lists the pictures. When you open a picture, the game selects the first color that still has empty cells and shades those cells gray.
@@ -49,4 +61,5 @@ js/analyze.js         visible pieces, label positions, hint targets
 js/store.js           progress in localStorage
 js/geom.js            path helpers for authoring
 js/pictures/          the pictures
+ios/                  Xcode project and Swift sources for the app
 ```
